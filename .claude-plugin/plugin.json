@@ -1,0 +1,20 @@
+{
+  "name": "web-app-promo-video",
+  "description": "Films a web app into 4K promo and feature videos: smooth zooms, captions, sound, YouTube thumbnail and texts.",
+  "version": "1.0.0",
+  "author": {
+    "name": "MrHakan",
+    "url": "https://github.com/MrHakan"
+  },
+  "homepage": "https://github.com/MrHakan/web-app-promo-video",
+  "repository": "https://github.com/MrHakan/web-app-promo-video",
+  "license": "MIT",
+  "keywords": [
+    "video",
+    "promo",
+    "demo",
+    "youtube",
+    "playwright",
+    "ffmpeg"
+  ]
+}

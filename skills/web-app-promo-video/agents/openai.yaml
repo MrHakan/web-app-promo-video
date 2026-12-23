@@ -1,0 +1,4 @@
+interface:
+  display_name: "Web app promo video"
+  short_description: "Film a web app into 4K promo and feature videos"
+  default_prompt: "Use $web-app-promo-video to make a 60-second promo video of the web app in this repository."

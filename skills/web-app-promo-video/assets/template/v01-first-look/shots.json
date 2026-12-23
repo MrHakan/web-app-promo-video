@@ -1,0 +1,34 @@
+{
+  "defaults": { "size": [1440, 810] },
+  "shots": [
+    {
+      "name": "wide",
+      "seconds": 5,
+      "crop": [234, 180, 800],
+      "cropTo": [0, 0, 1440],
+      "setup": "orrery.speed = 10"
+    },
+    {
+      "name": "select",
+      "seconds": 6,
+      "setup": "orrery.speed = 1; orrery.selected = orrery.planets[2]; orrery.day = 120",
+      "perFrame": [
+        "const mars = orrery.place(orrery.planets[3]);",
+        "__promo.goAndClick(t, [975, 640], mars, 2.2);"
+      ]
+    },
+    {
+      "name": "panel",
+      "seconds": 6,
+      "crop": [720, 20, 700],
+      "cropTo": [930, 30, 500],
+      "setup": "orrery.selected = orrery.planets[3]; orrery.day = 120; orrery.speed = 10"
+    },
+    {
+      "name": "fast",
+      "seconds": 7,
+      "setup": "orrery.selected = orrery.planets[3]; orrery.day = 120; orrery.speed = 1",
+      "perFrame": "__promo.goAndClick(t, [525, 315], __promo.center('[data-speed=\"40\"]'), 1.2);"
+    }
+  ]
+}

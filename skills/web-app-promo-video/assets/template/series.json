@@ -1,0 +1,12 @@
+{
+  "name": "Orrery",
+  "line": "Free. In your browser.",
+  "address": "example.com/orrery",
+  "credit": "",
+  "app": { "root": "app" },
+  "ready": "window.orrery?.frames > 3",
+  "helpers": "helpers.js",
+  "patches": [["Math\\.min\\(devicePixelRatio, 2\\)", "Math.min(devicePixelRatio, 4)"]],
+  "defaults": { "hide": ["#tip"], "date": "2026-06-21T10:00:00Z" },
+  "theme": { "ink": "#07111f", "text": "#eef3f6", "accent": "#f4b63f", "second": "#5fb3c4" }
+}

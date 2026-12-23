@@ -1,0 +1,30 @@
+name: Example
+on:
+  push:
+    branches: [main]
+  pull_request:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  example:
+    # Films, renders and packs the bundled example as somebody new to it would.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PROMO: python3 ${{ github.workspace }}/skills/web-app-promo-video/scripts/promo.py
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: $PROMO setup
+      - run: $PROMO new "$RUNNER_TEMP/series"
+      - run: $PROMO still v01
+        working-directory: ${{ runner.temp }}/series
+      - run: $PROMO shoot v01 --draft --lanes 2
+        working-directory: ${{ runner.temp }}/series
+      - run: $PROMO render v01 --draft
+        working-directory: ${{ runner.temp }}/series

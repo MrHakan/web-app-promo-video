@@ -1,0 +1,14 @@
+{
+  "name": "mrhakan",
+  "owner": {
+    "name": "MrHakan"
+  },
+  "description": "Skills by MrHakan",
+  "plugins": [
+    {
+      "name": "web-app-promo-video",
+      "source": "./",
+      "description": "Films a web app into 4K promo and feature videos: smooth zooms, captions, sound, YouTube thumbnail and texts."
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Orrery</title>
+<style>
+  * { margin: 0; box-sizing: border-box; }
+  body { height: 100vh; overflow: hidden; background: #060b16; color: #dfe8f2; font: 15px/1.4 system-ui, sans-serif; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+  #panel { position: fixed; right: 48px; top: 48px; width: 340px; padding: 20px 22px; background: rgba(13, 24, 42, .92); border: 1px solid #24405f; border-radius: 10px; }
+  #panel h2 { font-size: 22px; margin-bottom: 10px; }
+  #panel dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; font-variant-numeric: tabular-nums; }
+  #panel dt { color: #8fa9c4; }
+  #bar { position: fixed; left: 48px; top: 48px; display: flex; gap: 10px; align-items: center; }
+  button { font: inherit; color: inherit; background: #14263f; border: 1px solid #2d4e73; border-radius: 8px; padding: 9px 16px; cursor: pointer; transition: background .25s; }
+  button.on { background: #b4771d; border-color: #f4b63f; }
+  #tip { position: fixed; left: 48px; bottom: 40px; padding: 10px 16px; background: #14263f; border-radius: 8px; }
+</style>
+<canvas></canvas>
+<div id="bar"><button data-speed="1" class="on">1 day/s</button><button data-speed="10">10 days/s</button><button data-speed="40">40 days/s</button></div>
+<div id="panel"><h2></h2><dl></dl></div>
+<div id="tip">Tip: click a planet to select it</div>
+<script>
+// A small demo app for web-app-promo-video: the inner planets, on circular orbits.
+const PLANETS = [
+  { name: 'Mercury', r: 0.387, days: 87.97, size: 5, color: '#b9a48c', at: 1.1 },
+  { name: 'Venus', r: 0.723, days: 224.7, size: 9, color: '#e8c37a', at: 3.4 },
+  { name: 'Earth', r: 1, days: 365.26, size: 10, color: '#5fa8e8', at: 5.3 },
+  { name: 'Mars', r: 1.524, days: 686.98, size: 7, color: '#d9724c', at: 0.4 }
+];
+const canvas = document.querySelector('canvas'), g = canvas.getContext('2d');
+const stars = Array.from({ length: 260 }, (_, i) => [(i * 0.61803) % 1, (i * 0.75488) % 1, 0.3 + (i % 7) / 9]);
+const app = window.orrery = { day: 0, speed: 1, selected: PLANETS[2], frames: 0, planets: PLANETS, place };
+
+function resize() {
+  const ratio = Math.min(devicePixelRatio, 2);  // the usual limit; the series' `patches` lifts it for filming
+  canvas.width = innerWidth * ratio;
+  canvas.height = innerHeight * ratio;
+}
+function place(p) {
+  const a = p.at + app.day / p.days * 2 * Math.PI, k = Math.min(innerWidth, innerHeight) * 0.3;
+  return [innerWidth * 0.44 + Math.cos(a) * p.r * k, innerHeight * 0.5 + Math.sin(a) * p.r * k * 0.92];
+}
+function panel() {
+  const p = app.selected, e = PLANETS[2], a = (q) => q.at + app.day / q.days * 2 * Math.PI;
+  const d = Math.sqrt(p.r ** 2 + e.r ** 2 - 2 * p.r * e.r * Math.cos(a(p) - a(e)));
+  document.querySelector('#panel h2').textContent = p.name;
+  document.querySelector('#panel dl').innerHTML = [['Day', app.day.toFixed(1)], ['Distance to the Sun', p.r.toFixed(3) + ' AU'], ['Distance to Earth', p === e ? 'here' : d.toFixed(3) + ' AU'],
+    ['Light takes', p === e ? '-' : (d * 8.3167).toFixed(2) + ' min'], ['Orbits done', (app.day / p.days).toFixed(3)]].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+}
+let last = performance.now();
+function frame(now) {
+  app.day += (now - last) / 1000 * app.speed;
+  last = now;
+  g.setTransform(canvas.width / innerWidth, 0, 0, canvas.height / innerHeight, 0, 0);
+  g.fillStyle = '#060b16'; g.fillRect(0, 0, innerWidth, innerHeight);
+  for (const [x, y, s] of stars) { g.globalAlpha = s; g.fillStyle = '#cfe0f5'; g.beginPath(); g.arc(x * innerWidth, y * innerHeight, s * 1.3, 0, 7); g.fill(); }
+  g.globalAlpha = 1;
+  const cx = innerWidth * 0.44, cy = innerHeight * 0.5, k = Math.min(innerWidth, innerHeight) * 0.3;
+  const glow = g.createRadialGradient(cx, cy, 4, cx, cy, 90);
+  glow.addColorStop(0, '#fff3cf'); glow.addColorStop(0.22, '#f7b733'); glow.addColorStop(1, 'rgba(247,183,51,0)');
+  g.fillStyle = glow; g.beginPath(); g.arc(cx, cy, 90, 0, 7); g.fill();
+  for (const p of PLANETS) {
+    g.strokeStyle = p === app.selected ? '#f4b63f' : '#2b4766'; g.lineWidth = 1.2;
+    g.beginPath(); g.ellipse(cx, cy, p.r * k, p.r * k * 0.92, 0, 0, 7); g.stroke();
+    const [x, y] = place(p);
+    g.fillStyle = p.color; g.beginPath(); g.arc(x, y, p.size, 0, 7); g.fill();
+    g.fillStyle = '#dfe8f2'; g.font = '14px system-ui, sans-serif'; g.fillText(p.name, x + p.size + 7, y + 5);
+  }
+  panel();
+  app.frames++;
+  requestAnimationFrame(frame);
+}
+canvas.addEventListener('click', (e) => { const p = PLANETS.find((q) => { const [x, y] = place(q); return Math.hypot(x - e.clientX, y - e.clientY) < 26; }); if (p) app.selected = p; });
+document.querySelector('#bar').addEventListener('click', (e) => {
+  if (!e.target.dataset.speed) return;
+  app.speed = +e.target.dataset.speed;
+  for (const b of document.querySelectorAll('#bar button')) b.classList.toggle('on', b === e.target);
+});
+addEventListener('resize', resize);
+resize();
+requestAnimationFrame(frame);
+</script>
+</html>

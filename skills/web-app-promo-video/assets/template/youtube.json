@@ -1,0 +1,15 @@
+{
+  "about": "Everything you see was filmed in the app itself.",
+  "links": "Try it: https://example.com/orrery",
+  "tags": "orrery, planets, solar system, browser app",
+  "videos": {
+    "v01": {
+      "slug": "01-first-look",
+      "title": "Orrery: the inner planets in your browser",
+      "text": "Follow a planet, see how far its light travels to us, and let the days fly.",
+      "hashtags": "#astronomy #webapp",
+      "tags": "mars, earth",
+      "thumbnail": { "at": 0.6, "box": [0, 0, 100], "head": "Planets\non the move", "pill": "in your browser", "size": 130 }
+    }
+  }
+}

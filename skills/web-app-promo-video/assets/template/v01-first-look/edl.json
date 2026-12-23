@@ -1,0 +1,14 @@
+{
+  "fps": 30,
+  "cuts": [
+    { "shot": "wide", "seconds": 4.5, "caption": "The inner planets, each at its pace", "sounds": [{ "kind": "hum", "gain": -4 }] },
+    { "shot": "select", "seconds": 5, "caption": "Click a planet to follow it", "sounds": [{ "kind": "hum", "gain": -4 }, { "kind": "click", "at": 2.2 }] },
+    { "shot": "panel", "seconds": 5.5, "caption": "See how far its light travels", "sounds": [{ "kind": "whoosh", "at": 0, "gain": -6 }, { "kind": "hum", "gain": -4 }] },
+    {
+      "shot": "fast", "seconds": 7, "blurAt": 3.2,
+      "caption": "Or let the days fly", "captionTo": 3,
+      "title": { "at": 3.2, "name": "Orrery", "subject": "First look" },
+      "sounds": [{ "kind": "hum", "gain": -4 }, { "kind": "click", "at": 1.2 }, { "kind": "chime", "at": 3.8, "note": 660, "gain": -3 }]
+    }
+  ]
+}
