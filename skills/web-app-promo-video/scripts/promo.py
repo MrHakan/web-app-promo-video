@@ -25,8 +25,13 @@ from kit import DRAFT, FULL, HOME, SCRIPTS, SKILL, edl, load, series_dir, video_
 WIN = os.name == 'nt'
 PYTHON = HOME / '.venv' / ('Scripts/python.exe' if WIN else 'bin/python')
 PLAYWRIGHT = '1.66.1'
-# An agent's own PYTHONPATH would bring in packages built for another Python.
-ENV = {**{k: v for k, v in os.environ.items() if k not in ('PYTHONPATH', 'PYTHONHOME')}, 'PROMO_HOME': str(HOME)}
+# What the programs started here get to see. Not the whole environment: an agent's holds API keys, which are no business
+# of npm packages or of the page that is filmed, and a PYTHONPATH meant for another Python.
+PASS_ON = ('PATH', 'HOME', 'USER', 'LANG', 'LC_ALL', 'TMPDIR', 'TEMP', 'TMP', 'DISPLAY', 'WAYLAND_DISPLAY', 'XDG_RUNTIME_DIR', 'XDG_CACHE_HOME',
+           'SYSTEMROOT', 'SYSTEMDRIVE', 'COMSPEC', 'PATHEXT', 'WINDIR', 'USERPROFILE', 'APPDATA', 'LOCALAPPDATA', 'PROGRAMFILES', 'PROGRAMDATA',
+           'HTTP_PROXY', 'HTTPS_PROXY', 'NO_PROXY', 'http_proxy', 'https_proxy', 'no_proxy', 'NODE_EXTRA_CA_CERTS', 'SSL_CERT_FILE',
+           'PLAYWRIGHT_BROWSERS_PATH', 'BROWSER_EXECUTABLE_PATH', 'FFMPEG')
+ENV = {**{k: os.environ.get(k) for k in PASS_ON if os.environ.get(k)}, 'PROMO_HOME': str(HOME)}
 
 
 def tool(name):
@@ -40,11 +45,11 @@ def setup():
         sys.exit(f'node {major} is too old: 20 or newer')
     HOME.mkdir(parents=True, exist_ok=True)
     if not PYTHON.exists():
-        subprocess.run([sys.executable, '-m', 'venv', str(HOME / '.venv')], check=True)
+        subprocess.run([sys.executable, '-m', 'venv', str(HOME / '.venv')], check=True, env=ENV)
     subprocess.run([str(PYTHON), '-m', 'pip', 'install', '-q', '--disable-pip-version-check', '-r', str(SKILL / 'requirements.txt')], check=True, env=ENV)
     (HOME / 'package.json').write_text(json.dumps({'private': True, 'dependencies': {'playwright': PLAYWRIGHT}}))
-    subprocess.run([npm, 'install', '--no-audit', '--no-fund', '--loglevel', 'error'], cwd=HOME, check=True)
-    subprocess.run([node, str(HOME / 'node_modules' / 'playwright' / 'cli.js'), 'install', 'chromium', '--no-shell'], check=True)
+    subprocess.run([npm, 'install', '--no-audit', '--no-fund', '--loglevel', 'error'], cwd=HOME, check=True, env=ENV)
+    subprocess.run([node, str(HOME / 'node_modules' / 'playwright' / 'cli.js'), 'install', 'chromium', '--no-shell'], check=True, env=ENV)
     print(f'ready: {HOME}')
 
 
