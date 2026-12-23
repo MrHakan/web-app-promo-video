@@ -139,7 +139,7 @@ All fields: [filming](skills/web-app-promo-video/references/filming.md),
 [cut, captions and sound](skills/web-app-promo-video/references/editing.md),
 [YouTube](skills/web-app-promo-video/references/youtube.md).
 
-On an Apple M5 Pro the 22-second example takes about 70 s to film and 55 s to render in 4K. `--draft` (720p, 15 fps) is
+On an Apple M5 Pro the 22-second example takes about a minute to film and another to render in 4K. `--draft` (720p, 15 fps) is
 several times faster.
 
 ## Good to know
